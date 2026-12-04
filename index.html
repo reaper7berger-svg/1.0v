@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<style>
+:root{
+  --bg:#f5f4f0;--panel:#fff;--ink:#1c1c1f;--muted:#6c6c74;--line:#e3e1da;--soft:#efede7;
+  --accent:#3d5afe;--accent-ink:#fff;--accent-t:var(--accent);
+  --danger:#d64545;--ok:#2e9d5b;--warn:#cf8400;
+  --r:14px;--pad:16px;--gap:14px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#131315;--panel:#1c1c20;--ink:#ececef;--muted:#9a9aa4;--line:#2d2d33;--soft:#25252a;
+  --accent-t:color-mix(in srgb,var(--accent) 65%,#fff);--danger:#f06a6a;--ok:#44c07a;--warn:#f0a531;color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#131315;--panel:#1c1c20;--ink:#ececef;--muted:#9a9aa4;--line:#2d2d33;--soft:#25252a;
+    --accent-t:color-mix(in srgb,var(--accent) 65%,#fff);--danger:#f06a6a;--ok:#44c07a;--warn:#f0a531;color-scheme:dark;
+  }
+}
+:root[data-density=compact]{--pad:11px;--gap:9px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background-color:var(--bg);color:var(--ink);line-height:1.45;min-height:100vh;transition:background-color .3s,color .3s}
+:root[data-bg=dots] body{background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) 1.1px,transparent 1.5px);background-size:22px 22px}
+:root[data-bg=grid] body{background-image:linear-gradient(color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px);background-size:28px 28px}
+:root[data-bg=glow] body{background-image:radial-gradient(60rem 30rem at 90% -10%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%),radial-gradient(45rem 28rem at -10% 110%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%);background-attachment:fixed}
+
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{max-width:960px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.logo{font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
+.logo span{color:var(--accent-t)}
+.date{color:var(--muted);font-size:.85rem}
+nav{position:relative;max-width:960px;margin:0 auto;padding:6px 12px 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:10px 12px 12px;cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0;transition:color .2s}
+nav button:hover{color:var(--ink)}
+nav button.active{color:var(--ink)}
+#ink{position:absolute;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent);transition:left .35s cubic-bezier(.3,1.3,.5,1),width .35s cubic-bezier(.3,1.3,.5,1)}
+
+main{max-width:960px;margin:0 auto;padding:20px 16px 80px}
+h2{margin:0 0 14px;font-size:1.4rem;letter-spacing:-.01em}
+h3{margin:0 0 10px;font-size:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad);margin-bottom:var(--gap);transition:background-color .3s,border-color .3s}
+.grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:var(--gap)}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .2s cubic-bezier(.3,1.5,.5,1),box-shadow .2s,border-color .2s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.08);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.stat b{display:block;font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted)}
+.cols{display:grid;gap:var(--gap);grid-template-columns:1fr}
+.cols>*{min-width:0}
+@media (min-width:760px){.cols{grid-template-columns:1.3fr 1fr}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=date],input[type=number],select,textarea{background:var(--soft);border:1px solid var(--line);border-radius:calc(var(--r)*.7);padding:9px 11px;min-width:0;transition:border-color .2s,box-shadow .2s}
+input[type=text]{flex:1 1 200px}
+form[data-form=add-card] input[type=text]{flex:none}
+textarea{width:100%;min-height:220px;resize:vertical;line-height:1.55}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:calc(var(--r)*.7);padding:9px 14px;cursor:pointer;font-weight:600;transition:transform .12s,filter .15s,background-color .2s}
+.btn:hover{filter:brightness(.96)}
+.btn:active,.sw:active,.seg button:active,.stat:active{transform:scale(.95)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{color:var(--danger)}
+.btn.big{padding:12px 24px;font-size:1.05rem}
+.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:6px 9px;border-radius:8px;transition:background .15s,color .15s,transform .15s}
+.x:hover{background:var(--soft);color:var(--danger);transform:rotate(90deg)}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);overflow:hidden}
+:root[data-density=compact] ul.list li{padding:6px 4px}
+ul.list li:last-child{border-bottom:0}
+li .t{flex:1;min-width:0}
+li .title{overflow-wrap:anywhere;transition:color .3s}
+li .title .s{background:linear-gradient(currentColor,currentColor) 0 58%/0 1.5px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .35s ease}
+li.done .title,li.completing .title{color:var(--muted)}
+li.done .title .s,li.completing .title .s{background-size:100% 1.5px}
+li .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.check{appearance:none;-webkit-appearance:none;margin:0;width:22px;height:22px;border:2px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:7px;display:grid;place-content:center;cursor:pointer;flex:none;background:var(--panel);transition:background .2s,border-color .2s,transform .2s}
+.check:hover{border-color:var(--ok)}
+.check::after{content:"";width:10px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1);margin-top:-3px}
+.check:checked{background:var(--ok);border-color:var(--ok)}
+.check:checked::after{transform:rotate(-45deg) scale(1)}
+li.completing .check{animation:bounce .4s cubic-bezier(.3,1.6,.5,1)}
+.chip{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 80%,var(--ink))}
+.due.over{color:var(--danger);font-weight:600}.due.today{color:var(--warn);font-weight:600}
+.p{width:9px;height:9px;border-radius:50%;flex:none}.p.high{background:var(--danger)}.p.med{background:var(--warn)}.p.low{background:var(--line)}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:22px 8px}
+.empty .e{display:block;font-size:2rem;margin-bottom:6px;animation:float 3s ease-in-out infinite}
+.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:9px;background:var(--accent);transition:width .5s}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bars .lbl{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:4px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.swatch{width:16px;height:16px;border-radius:5px;flex:none}
+input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:3px;cursor:pointer;flex:none}
+input[type=color].mini{width:30px;height:30px;padding:2px;border-radius:8px}
+input[type=range]{accent-color:var(--accent);width:170px;max-width:100%}
+.center{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.hint{font-size:.8rem;color:var(--muted);text-align:center;margin:12px 0 0}
+kbd{font:inherit;font-size:.75rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--soft)}
+
+/* segmented, switches, swatches */
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s,transform .12s}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.switch{position:relative;width:48px;height:28px;flex:none;display:inline-block}
+.switch input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;margin:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,transparent);cursor:pointer;transition:background .2s}
+.switch input:checked{background:var(--accent)}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.switch:has(input:checked)::after{transform:translateX(20px)}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;transition:transform .15s,box-shadow .15s;flex:none}
+.sw:hover{transform:scale(1.12)}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.set:last-child{border-bottom:0;padding-bottom:0}
+.set:first-of-type{padding-top:4px}
+.set .lab{font-weight:600}
+.set .lab small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+output{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;min-width:44px;display:inline-block;text-align:right}
+
+/* flashcards */
+.flip{perspective:1100px;cursor:pointer;outline:none}
+.flip-inner{position:relative;display:grid;transition:transform .6s cubic-bezier(.3,1.25,.4,1);transform-style:preserve-3d}
+.flip.is-flipped .flip-inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;min-height:190px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--soft);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;font-size:1.2rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.face small{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:10px;font-weight:700}
+.face.back{transform:rotateY(180deg);background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.flip:focus-visible .face{outline:2px solid var(--accent)}
+.study-actions{margin-top:14px}
+.study-actions .after{display:none}
+.flip.is-flipped~.study-actions .after{display:flex}
+.flip.is-flipped~.study-actions .before{display:none}
+.flip.in{animation:cardIn .45s cubic-bezier(.3,1.3,.5,1)}
+.flip.out-good{animation:outR .32s ease-in forwards}
+.flip.out-again{animation:outL .32s ease-in forwards}
+
+/* focus timer */
+.ring-wrap{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:6px auto 18px;border-radius:50%}
+.ring{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.ring circle{fill:none;stroke-width:7}
+.ring .track{stroke:var(--soft)}
+.ring .bar{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .3s linear,stroke .3s}
+.ring-wrap.brk .bar{stroke:var(--ok)}
+.ring-wrap.running{animation:breathe 4s ease-in-out infinite}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mode{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;margin-bottom:4px}
+.clock{font-size:clamp(2.8rem,13vw,4.4rem);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+
+/* toasts & confetti */
+#toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:50;width:min(420px,calc(100% - 32px));pointer-events:none}
+.toast{pointer-events:auto;background:var(--ink);color:var(--bg);padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);animation:toastIn .35s cubic-bezier(.3,1.4,.5,1);font-weight:500}
+.toast button{margin-left:auto;background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:2px 4px}
+.toast.out{animation:toastOut .22s ease-in forwards}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+
+/* animations */
+#main.enter>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*50ms)}
+#main.enter .stat{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--j,0)*60ms + 60ms)}
+#main.enter .prog i{animation:grow .9s .25s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+.shake{animation:shake .35s;border-color:var(--danger)!important}
+.fresh{animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+li.completing.hide-after{animation:slideAway .45s .4s ease-in forwards}
+li.leaving{animation:collapse .28s ease-in forwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+@keyframes bounce{40%{transform:scale(1.3)}}
+@keyframes slideAway{to{opacity:0;transform:translateX(30px)}}
+@keyframes collapse{to{opacity:0;transform:scale(.97);max-height:0;padding-top:0;padding-bottom:0;border-width:0}}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes outR{to{opacity:0;transform:translateX(70px) rotate(7deg)}}
+@keyframes outL{to{opacity:0;transform:translateX(-70px) rotate(-7deg)}}
+@keyframes breathe{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 10%,transparent)}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.95)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px)}}
+:root.no-motion *,:root.no-motion *::before,:root.no-motion *::after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><div class="logo">Study<span>Desk</span></div><div class="date" id="date"></div></div>
+  <nav id="nav">
+    <button data-view="home">Today</button>
+    <button data-view="tasks">Tasks</button>
+    <button data-view="study">Study</button>
+    <button data-view="focus">Focus</button>
+    <button data-view="subjects">Subjects</button>
+    <button data-view="customize">Customize</button>
+    <span id="ink"></span>
+  </nav>
+</header>
+<main id="main"></main>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* ================= helpers ================= */
+const KEY = 'studydesk.v1';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d; };
+const HEX = /^#[0-9a-f]{6}$/i;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const PRIO = { high: 0, med: 1, low: 2 };
+const INTERVALS = [0, 1, 2, 4, 7, 14]; // days until next review for each level
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+const FONTS = {
+  system:   { label: 'System',    css: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' },
+  rounded:  { label: 'Rounded',   css: "'Nunito',system-ui,sans-serif", g: 'Nunito:wght@400;600;700;800' },
+  serif:    { label: 'Serif',     css: "'Lora',Georgia,serif", g: 'Lora:wght@400;600;700' },
+  mono:     { label: 'Mono',      css: "'JetBrains Mono',ui-monospace,monospace", g: 'JetBrains+Mono:wght@400;600;800' },
+  readable: { label: 'Easy-read', css: "'Atkinson Hyperlegible',system-ui,sans-serif", g: 'Atkinson+Hyperlegible:wght@400;700' }
+};
+const ACCENTS = ['#3d5afe', '#7c4dff', '#e0567a', '#e5484d', '#f07c1e', '#1f9e6e', '#0f9bb0', '#475569'];
+const reduceOS = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+const LOOK = {
+  name: '', theme: 'auto', accent: '#3d5afe', font: 'system', size: 100, radius: 14,
+  density: 'cozy', bg: 'dots', motion: !reduceOS, confetti: true, sound: true, volume: 60, pack: 'soft', doneSound: 'chime'
+};
+const DONE_SOUNDS = [['chime', 'Chime'], ['ding', 'Ding'], ['coin', 'Coin'], ['bubble', 'Bubble'], ['fanfare', 'Fanfare'], ['custom', 'My sound'], ['none', 'None']];
+const pick = (v, list, d) => list.includes(v) ? v : d;
+
+/* ================= data ================= */
+function defaults() {
+  const m = uid(), e = uid(), s = uid();
+  return {
+    subjects: [
+      { id: m, name: 'Math', color: '#3d5afe' },
+      { id: e, name: 'English', color: '#e0567a' },
+      { id: s, name: 'Science', color: '#1f9e6e' }
+    ],
+    tasks: [{ id: uid(), title: 'Try adding your first assignment', subjectId: m, due: today(), priority: 'med', done: false }],
+    cards: [{ id: uid(), subjectId: m, front: 'What is the Pythagorean theorem?', back: 'a² + b² = c² (for a right triangle)', box: 0, next: today(), seen: 0 }],
+    notes: {},
+    sessions: [],
+    settings: { work: 25, brk: 5 },
+    look: { ...LOOK }
+  };
+}
+// Cleans saved or imported data so a broken/old file can't crash the app
+function sanitize(d) {
+  const base = defaults();
+  if (!d || typeof d !== 'object') return base;
+  const out = base;
+  if (Array.isArray(d.subjects)) out.subjects = d.subjects.filter(s => s && s.id && s.name)
+    .map(s => ({ id: String(s.id), name: String(s.name).slice(0, 40), color: HEX.test(s.color) ? s.color : '#888888' }));
+  if (Array.isArray(d.tasks)) out.tasks = d.tasks.filter(t => t && t.id && t.title)
+    .map(t => ({ id: String(t.id), title: String(t.title).slice(0, 200), subjectId: String(t.subjectId || ''),
+      due: DATE.test(t.due) ? t.due : '', priority: has(PRIO, t.priority) ? t.priority : 'med', done: !!t.done }));
+  if (Array.isArray(d.cards)) out.cards = d.cards.filter(c => c && c.id && c.front)
+    .map(c => ({ id: String(c.id), subjectId: String(c.subjectId || ''), front: String(c.front).slice(0, 500), back: String(c.back ?? '').slice(0, 500),
+      box: clamp(c.box, 0, 5, 0), next: DATE.test(c.next) ? c.next : today(), seen: Number(c.seen) || 0 }));
+  out.notes = {};
+  if (d.notes && typeof d.notes === 'object') for (const k in d.notes) if (has(d.notes, k) && typeof d.notes[k] === 'string') out.notes[k] = d.notes[k];
+  if (Array.isArray(d.sessions)) out.sessions = d.sessions.filter(s => s && DATE.test(s.date))
+    .map(s => ({ id: String(s.id || uid()), date: s.date, min: clamp(s.min, 1, 240, 25), subjectId: String(s.subjectId || '') })).slice(-500);
+  const st = d.settings || {};
+  out.settings = { work: clamp(st.work, 1, 120, 25), brk: clamp(st.brk, 1, 60, 5) };
+  const l = d.look || {};
+  out.look = {
+    name: typeof l.name === 'string' ? l.name.slice(0, 30) : '',
+    theme: pick(l.theme, ['auto', 'light', 'dark'], LOOK.theme),
+    accent: HEX.test(l.accent) ? l.accent : LOOK.accent,
+    font: has(FONTS, l.font) ? l.font : LOOK.font,
+    size: clamp(l.size, 85, 130, 100),
+    radius: clamp(l.radius, 0, 24, 14),
+    density: pick(l.density, ['cozy', 'compact'], 'cozy'),
+    bg: pick(l.bg, ['plain', 'dots', 'grid', 'glow'], LOOK.bg),
+    motion: typeof l.motion === 'boolean' ? l.motion : LOOK.motion,
+    confetti: typeof l.confetti === 'boolean' ? l.confetti : true,
+    sound: typeof l.sound === 'boolean' ? l.sound : true,
+    volume: clamp(l.volume, 0, 100, 60),
+    pack: pick(l.pack, ['soft', 'retro', 'pop'], 'soft'),
+    doneSound: pick(l.doneSound, DONE_SOUNDS.map(x => x[0]), 'chime')
+  };
+  return out;
+}
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return sanitize(JSON.parse(raw)); } catch (e) {}
+  return defaults();
+}
+let S = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const ui = { view: 'home', status: 'open', fsubj: '', studySubj: S.subjects[0]?.id || '', fresh: null, cardIn: false };
+const motionOn = () => S.look.motion;
+const later = (ms, fn) => motionOn() ? setTimeout(fn, ms) : fn();
+
+/* ================= look / theme ================= */
+const fontsLoaded = new Set();
+function loadFonts(keys) {
+  const need = keys.filter(k => FONTS[k].g && !fontsLoaded.has(k));
+  if (!need.length) return;
+  need.forEach(k => fontsLoaded.add(k));
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?' + need.map(k => 'family=' + FONTS[k].g).join('&') + '&display=swap';
+  l.onload = () => moveInk();
+  document.head.appendChild(l);
+}
+function inkFor(hex) {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? '#111' : '#fff';
+}
+function applyLook() {
+  const L = S.look, R = document.documentElement;
+  if (L.theme === 'auto') R.removeAttribute('data-theme'); else R.dataset.theme = L.theme;
+  R.style.setProperty('--accent', L.accent);
+  R.style.setProperty('--accent-ink', inkFor(L.accent));
+  R.style.setProperty('--r', L.radius + 'px');
+  R.style.setProperty('--font', FONTS[L.font].css);
+  R.style.fontSize = L.size + '%';
+  R.dataset.density = L.density;
+  R.dataset.bg = L.bg;
+  R.classList.toggle('no-motion', !L.motion);
+  loadFonts([L.font]);
+  moveInk();
+}
+
+/* ================= sound effects (made with Web Audio, no files) ================= */
+const SFX = (() => {
+  let ctx, master;
+  function ac() {
+    try {
+      if (!ctx) {
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+        ctx = new C(); master = ctx.createGain(); master.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    } catch (e) { return null; }
+  }
+  const WAVE = { soft: 'sine', retro: 'square', pop: 'triangle' };
+  // [frequency, start, length, volume, pitch slide]
+  const LIB = {
+    tick:  [[880, 0, .035, .3]],
+    tab:   [[620, 0, .045, .35]],
+    add:   [[523.25, 0, .09], [783.99, .07, .15]],
+    done:  [[659.25, 0, .08], [880, .07, .08], [1318.5, .14, .22]],
+    undo:  [[587.33, 0, .08], [440, .07, .14]],
+    del:   [[392, 0, .18, .7, -190]],
+    flip:  [[480, 0, .08, .45, 320]],
+    right: [[587.33, 0, .08], [880, .08, .2]],
+    wrong: [[311.13, 0, .1, .8], [233.08, .1, .22, .8]],
+    start: [[440, 0, .08], [659.25, .09, .16]],
+    pause: [[659.25, 0, .08], [440, .09, .16]],
+    bell:  [[1046.5, 0, 1, .8], [1318.5, .2, 1, .7], [1568, .4, 1.3, .6]],
+    cheer: [[523.25, 0, .1], [659.25, .08, .1], [783.99, .16, .1], [1046.5, .24, .4]],
+    chime: [[659.25, 0, .08], [880, .07, .08], [1318.5, .14, .22]],
+    ding:  [[1568, 0, .6, .9], [3136, 0, .35, .25]],
+    coin:  [[987.77, 0, .07], [1318.5, .07, .3]],
+    bubble:[[300, 0, .09, .9, 500], [450, .08, .09, .7, 600]],
+    fanfare:[[523.25, 0, .12], [523.25, .13, .08], [523.25, .22, .08], [698.46, .31, .35], [880, .31, .35, .6]]
+  };
+  function play(name) {
+    const L = S.look;
+    if (!L.sound || !L.volume || !LIB[name]) return;
+    const a = ac(); if (!a) return;
+    const type = WAVE[L.pack] || 'sine';
+    const vol = (L.volume / 100) * (type === 'square' ? .07 : type === 'triangle' ? .2 : .24);
+    const now = a.currentTime + .01;
+    for (const [f, t, d, v = 1, slide = 0] of LIB[name]) {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f, now + t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), now + t + d);
+      else if (L.pack === 'pop') o.frequency.exponentialRampToValueAtTime(f * .97, now + t + d);
+      g.gain.setValueAtTime(.0001, now + t);
+      g.gain.exponentialRampToValueAtTime(Math.max(.0002, vol * v), now + t + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, now + t + d);
+      o.connect(g); g.connect(master);
+      o.start(now + t); o.stop(now + t + d + .05);
+    }
+  }
+  return { play, unlock: ac };
+})();
+// Browsers only allow sound after the first tap/key, so wake the audio up then
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (S.look.sound) SFX.unlock(); }, { once: true }));
+
+/* ================= task-complete sound (built-in or your own file) ================= */
+const SOUND_KEY = 'studydesk.sound';
+const MAX_SOUND = 1.5 * 1024 * 1024; // browsers only give each site ~5 MB of storage
+let custom = null; // { name, data }
+try { const c = JSON.parse(localStorage.getItem(SOUND_KEY)); if (c && typeof c.data === 'string' && c.data.startsWith('data:audio')) custom = c; } catch (e) {}
+let customAudio = null;
+function playCustom() {
+  if (!custom) return;
+  try {
+    if (!customAudio || customAudio.src !== custom.data) customAudio = new Audio(custom.data);
+    customAudio.volume = Math.min(1, S.look.volume / 100);
+    customAudio.currentTime = 0;
+    const pr = customAudio.play(); if (pr) pr.catch(() => {});
+  } catch (e) {}
+}
+function playDone() {
+  const L = S.look;
+  if (!L.sound || !L.volume || L.doneSound === 'none') return;
+  if (L.doneSound === 'custom') { if (custom) playCustom(); else SFX.play('chime'); }
+  else SFX.play(L.doneSound);
+}
+
+/* ================= confetti & toasts ================= */
+function confetti() {
+  if (!S.look.confetti || !motionOn()) return;
+  const c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+  const dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr;
+  const x = c.getContext('2d'); x.scale(dpr, dpr);
+  const cols = [S.look.accent, ...S.subjects.map(s => s.color), '#ffd23f', '#2e9d5b', '#ff7aa8'];
+  const P = Array.from({ length: 150 }, () => ({
+    x: W / 2 + (Math.random() - .5) * W * .3, y: H * .6,
+    vx: (Math.random() - .5) * 15, vy: -Math.random() * 17 - 7,
+    r: Math.random() * 6, vr: (Math.random() - .5) * .35,
+    w: 6 + Math.random() * 6, h: 4 + Math.random() * 4, c: cols[Math.random() * cols.length | 0]
+  }));
+  const t0 = performance.now();
+  (function frame(now) {
+    x.clearRect(0, 0, W, H);
+    let alive = false;
+    for (const p of P) {
+      p.vy += .42; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.y < H + 20) alive = true;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); x.restore();
+    }
+    if (alive && now - t0 < 4500) requestAnimationFrame(frame); else c.remove();
+  })(t0);
+}
+function toast(msg, action, fn) {
+  const box = $('#toasts'), el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button>${esc(action)}</button>` : ''}`;
+  box.appendChild(el);
+  let gone = false;
+  const close = () => { if (gone) return; gone = true; el.classList.add('out'); later(220, () => el.remove()); };
+  if (action) el.querySelector('button').onclick = () => { close(); fn(); };
+  setTimeout(close, action ? 5000 : 3200);
+  while (box.children.length > 3) box.firstElementChild.remove();
+}
+
+/* ================= small view helpers ================= */
+const subj = id => S.subjects.find(s => s.id === id);
+const chip = id => { const s = subj(id); return s ? `<span class="chip" style="--c:${s.color}">${esc(s.name)}</span>` : ''; };
+const subjOpts = (sel, none) => (none ? `<option value="">${none}</option>` : '') +
+  S.subjects.map(s => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+const byDue = (a, b) => (a.due || '9999-12-31').localeCompare(b.due || '9999-12-31') || PRIO[a.priority] - PRIO[b.priority];
+const empty = (emoji, text) => `<div class="empty"><span class="e">${emoji}</span>${text}</div>`;
+const dueCards = sid => S.cards.filter(c => c.subjectId === sid && c.next <= today()).sort((a, b) => (a.seen || 0) - (b.seen || 0));
+const openDueNow = () => S.tasks.filter(t => !t.done && t.due && t.due <= today()).length;
+
+function dueLabel(due) {
+  if (!due) return '';
+  const n = daysBetween(today(), due);
+  if (n < 0) return `<span class="due over">Overdue ${-n}d</span>`;
+  if (n === 0) return `<span class="due today">Due today</span>`;
+  if (n === 1) return `<span class="due">Due tomorrow</span>`;
+  const d = new Date(due + 'T00:00');
+  return `<span class="due">Due ${d.toLocaleDateString(undefined, n < 7 ? { weekday: 'long' } : { month: 'short', day: 'numeric' })}</span>`;
+}
+function taskRow(t) {
+  return `<li class="${t.done ? 'done' : ''} ${ui.fresh === t.id ? 'fresh' : ''}">
+    <input type="checkbox" class="check" data-act="toggle-task" data-id="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark done">
+    <span class="p ${t.priority}" title="${t.priority} priority"></span>
+    <div class="t"><div class="title"><span class="s">${esc(t.title)}</span></div><div class="meta">${chip(t.subjectId)}${dueLabel(t.due)}</div></div>
+    <button class="x" data-act="del-task" data-id="${t.id}" aria-label="Delete task">✕</button></li>`;
+}
+
+/* ================= views ================= */
+const views = {
+  home() {
+    const t = today(), L = S.look;
+    const open = S.tasks.filter(x => !x.done);
+    const overdue = open.filter(x => x.due && x.due < t).length;
+    const dueToday = open.filter(x => x.due === t).length;
+    const cardsDue = S.cards.filter(c => c.next <= t).length;
+    const mins = S.sessions.filter(s => s.date === t).reduce((a, s) => a + s.min, 0);
+    const up = open.slice().sort(byDue).slice(0, 6);
+    const h = new Date().getHours();
+    const hi = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (L.name ? ', ' + esc(L.name) : '');
+    const bars = S.subjects.map(s => {
+      const all = S.tasks.filter(x => x.subjectId === s.id), done = all.filter(x => x.done).length;
+      const pct = all.length ? Math.round(done / all.length * 100) : 0;
+      return `<div><div class="lbl"><span>${esc(s.name)}</span><span class="muted">${done}/${all.length} done</span></div>
+        <div class="prog"><i style="width:${pct}%;background:${s.color}"></i></div></div>`;
+    }).join('');
+    const stat = (n, label, view, color) => `<button class="stat" data-act="go" data-view="${view}"><b data-count="${n}" ${color ? `style="color:${color}"` : ''}>${n}</b><small>${label}</small></button>`;
+    return `<h2>${hi} 👋</h2>
+      <div class="grid">
+        ${stat(dueToday, 'due today', 'tasks')}
+        ${stat(overdue, 'overdue', 'tasks', overdue ? 'var(--danger)' : '')}
+        ${stat(cardsDue, 'flashcards to review', 'study')}
+        ${stat(mins, 'focus minutes today', 'focus')}
+      </div>
+      <div class="cols">
+        <div class="card"><h3>Up next</h3>${up.length ? `<ul class="list">${up.map(taskRow).join('')}</ul>` : empty('🎉', 'Nothing on your list. Nice!')}</div>
+        <div class="card"><h3>Progress by subject</h3>${S.subjects.length ? `<div class="bars">${bars}</div>` : empty('📘', 'Add a subject to get started.')}</div>
+      </div>`;
+  },
+
+  tasks() {
+    let list = S.tasks.slice();
+    if (ui.status === 'open') list = list.filter(t => !t.done);
+    if (ui.status === 'done') list = list.filter(t => t.done);
+    if (ui.fsubj) list = list.filter(t => t.subjectId === ui.fsubj);
+    list.sort(byDue);
+    const segBtn = (v, l) => `<button data-act="status" data-val="${v}" class="${ui.status === v ? 'on' : ''}">${l}</button>`;
+    return `<h2>Tasks</h2>
+      <div class="card"><form class="row" data-form="add-task">
+        <input type="text" name="title" placeholder="Add homework, a project, a test to study for…" required maxlength="200">
+        <select name="subjectId" aria-label="Subject">${subjOpts(ui.fsubj, 'No subject')}</select>
+        <input type="date" name="due" value="${addDays(today(), 1)}" aria-label="Due date">
+        <select name="priority" aria-label="Priority"><option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High</option></select>
+        <button type="button" class="btn primary" data-act="submit">Add</button>
+      </form></div>
+      <div class="card">
+        <div class="row" style="margin-bottom:8px">
+          <div class="seg">${segBtn('open', 'To do')}${segBtn('done', 'Done')}${segBtn('all', 'All')}</div>
+          <select data-ui="fsubj" aria-label="Filter by subject">${subjOpts(ui.fsubj, 'All subjects')}</select>
+          <span class="muted" style="margin-left:auto;font-size:.85rem">${list.length} task${list.length === 1 ? '' : 's'}</span>
+        </div>
+        ${list.length ? `<ul class="list">${list.map(taskRow).join('')}</ul>` : empty(ui.status === 'done' ? '📭' : '✨', ui.status === 'done' ? 'Nothing finished yet.' : 'No tasks here.')}
+      </div>`;
+  },
+
+  study() {
+    if (!S.subjects.length) return `<h2>Study</h2><div class="card">${empty('📘', 'Add a subject first on the Subjects tab.')}</div>`;
+    if (!subj(ui.studySubj)) ui.studySubj = S.subjects[0].id;
+    const t = today();
+    const mine = S.cards.filter(c => c.subjectId === ui.studySubj);
+    const queue = dueCards(ui.studySubj);
+    const c = queue[0];
+    const review = c ? `
+        <div class="flip ${ui.cardIn ? 'in' : ''}" data-act="flip" tabindex="0" role="button" aria-label="Flip card">
+          <div class="flip-inner">
+            <div class="face front"><small>Question</small>${esc(c.front)}</div>
+            <div class="face back"><small>Answer</small>${esc(c.back)}</div>
+          </div>
+        </div>
+        <div class="study-actions">
+          <div class="center before"><button class="btn primary big" data-act="flip">Show answer</button></div>
+          <div class="center after"><button class="btn danger big" data-act="grade" data-g="again" data-id="${c.id}">Again</button><button class="btn ok big" data-act="grade" data-g="good" data-id="${c.id}">Got it</button></div>
+        </div>
+        <p class="hint">${queue.length} card${queue.length === 1 ? '' : 's'} left today · <kbd>Space</kbd> flip · <kbd>1</kbd> again · <kbd>2</kbd> got it</p>`
+      : empty(mine.length ? '🧠' : '🃏', mine.length ? 'All caught up for today! Cards you know come back on a schedule.' : 'No flashcards yet. Add some below.');
+    return `<h2>Study</h2>
+      <div class="row" style="margin-bottom:16px"><select data-ui="studySubj" aria-label="Subject">${subjOpts(ui.studySubj)}</select></div>
+      <div class="cols">
+        <div>
+          <div class="card"><h3>Review flashcards</h3>${review}</div>
+          <div class="card"><h3>Add a flashcard</h3>
+            <form data-form="add-card" style="display:flex;flex-direction:column;gap:8px">
+              <input type="text" name="front" placeholder="Question / term" required maxlength="500">
+              <input type="text" name="back" placeholder="Answer / definition" required maxlength="500">
+              <button type="button" class="btn primary" data-act="submit" style="align-self:flex-start">Add card</button>
+            </form>
+          </div>
+          <div class="card"><h3>All cards (${mine.length})</h3>
+            ${mine.length ? `<ul class="list">${mine.map(x => `<li class="${ui.fresh === x.id ? 'fresh' : ''}"><div class="t"><div class="title">${esc(x.front)}</div><div class="meta">${esc(x.back)} · level ${x.box}/5 · next ${x.next <= t ? 'today' : esc(x.next)}</div></div><button class="x" data-act="del-card" data-id="${x.id}" aria-label="Delete card">✕</button></li>`).join('')}</ul>` : empty('📝', 'None yet.')}
+          </div>
+        </div>
+        <div class="card"><h3>Notes</h3>
+          <textarea id="notes" placeholder="Class notes, formulas, key dates… saved automatically.">${esc(S.notes[ui.studySubj] || '')}</textarea>
+        </div>
+      </div>`;
+  },
+
+  focus() {
+    const t = today(), left = tLeft(), len = tLen();
+    const todays = S.sessions.filter(s => s.date === t);
+    const recent = S.sessions.slice(-8).reverse();
+    return `<h2>Focus timer</h2>
+      <div class="card">
+        <div class="ring-wrap ${T.running ? 'running' : ''} ${T.mode === 'work' ? '' : 'brk'}">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="54"/>
+            <circle class="bar" id="tring" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset:${100 * (1 - left / len)}"/>
+          </svg>
+          <div class="ring-center"><div class="mode">${T.mode === 'work' ? 'Focus' : 'Break'}</div><div class="clock" id="clock">${fmt(left)}</div></div>
+        </div>
+        <div class="center">
+          ${T.running ? `<button class="btn big" data-act="t-pause">Pause</button>` : `<button class="btn primary big" data-act="t-start">${T.left != null ? 'Resume' : 'Start'}</button>`}
+          <button class="btn" data-act="t-reset">Reset</button>
+          <button class="btn" data-act="t-skip">Skip to ${T.mode === 'work' ? 'break' : 'focus'}</button>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:18px">
+          <label class="f">Studying<select data-timer="subject">${subjOpts(T.subject, 'Anything')}</select></label>
+          <label class="f">Focus (min)<input type="number" min="1" max="120" data-set="work" value="${S.settings.work}" style="width:90px"></label>
+          <label class="f">Break (min)<input type="number" min="1" max="60" data-set="brk" value="${S.settings.brk}" style="width:90px"></label>
+        </div>
+        <p class="hint"><kbd>Space</kbd> start / pause</p>
+      </div>
+      <div class="card"><h3>Sessions · ${todays.length} today (${todays.reduce((a, s) => a + s.min, 0)} min)</h3>
+        ${recent.length ? `<ul class="list">${recent.map(s => `<li><div class="t"><div class="title">${s.min} min ${chip(s.subjectId)}</div><div class="meta">${s.date === t ? 'Today' : esc(s.date)}</div></div></li>`).join('')}</ul>` : empty('⏱️', 'Finish a focus session and it shows up here.')}
+      </div>`;
+  },
+
+  subjects() {
+    return `<h2>Subjects</h2>
+      <div class="card"><form class="row" data-form="add-subj">
+        <input type="text" name="name" placeholder="New subject, e.g. History" required maxlength="40">
+        <input type="color" name="color" value="${ACCENTS[S.subjects.length % ACCENTS.length]}" aria-label="Color">
+        <button type="button" class="btn primary" data-act="submit">Add</button>
+      </form></div>
+      <div class="card">${S.subjects.length ? `<ul class="list">${S.subjects.map(s => {
+        const tk = S.tasks.filter(x => x.subjectId === s.id && !x.done).length, cd = S.cards.filter(x => x.subjectId === s.id).length;
+        return `<li class="${ui.fresh === s.id ? 'fresh' : ''}"><input type="color" class="mini" data-subj-color="${s.id}" value="${s.color}" aria-label="Change ${esc(s.name)} color"><div class="t"><div class="title">${esc(s.name)}</div><div class="meta">${tk} open task${tk === 1 ? '' : 's'} · ${cd} card${cd === 1 ? '' : 's'}</div></div><button class="x" data-act="del-subj" data-id="${s.id}" aria-label="Delete subject">✕</button></li>`;
+      }).join('')}</ul>` : empty('📚', 'No subjects yet.')}</div>
+      <div class="card"><h3>Your data</h3>
+        <p class="muted" style="margin-top:0;font-size:.9rem">Everything is saved in this browser only. Export a backup to move it to another device.</p>
+        <div class="row">
+          <button class="btn" data-act="export">Export backup</button>
+          <label class="btn">Import backup<input type="file" accept="application/json,.json" id="import" hidden></label>
+          <button class="btn danger" data-act="wipe">Erase everything</button>
+        </div>
+      </div>`;
+  },
+
+  customize() {
+    const L = S.look;
+    loadFonts(Object.keys(FONTS));
+    const seg = (key, opts, styleFn) => `<div class="seg">${opts.map(([v, l]) =>
+      `<button data-look="${key}" data-val="${v}" class="${String(L[key]) === v ? 'on' : ''}" ${styleFn ? `style="${styleFn(v)}"` : ''}>${l}</button>`).join('')}</div>`;
+    const tog = key => `<label class="switch"><input type="checkbox" data-look="${key}" ${L[key] ? 'checked' : ''} aria-label="${key}"></label>`;
+    const row = (label, sub, ctrl) => `<div class="set"><div class="lab">${label}${sub ? `<small>${sub}</small>` : ''}</div><div class="row">${ctrl}</div></div>`;
+    const sw = ACCENTS.map(c => `<button class="sw ${L.accent.toLowerCase() === c ? 'on' : ''}" style="background:${c}" data-look="accent" data-val="${c}" aria-label="Accent color ${c}"></button>`).join('');
+    return `<h2>Customize</h2>
+      <div class="card"><h3>Look</h3>
+        ${row('Your name', 'Shown in the greeting', `<input type="text" data-look="name" value="${esc(L.name)}" placeholder="Optional" maxlength="30" style="flex:0 1 200px">`)}
+        ${row('Theme', '', seg('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]))}
+        ${row('Accent color', '', sw + `<input type="color" data-look="accent" value="${L.accent}" aria-label="Custom accent color">`)}
+        ${row('Font', '', seg('font', Object.entries(FONTS).map(([k, f]) => [k, f.label]), v => `font-family:${FONTS[v].css.replace(/"/g, "'")}`))}
+        ${row('Text size', '', `<input type="range" min="85" max="130" step="5" data-look="size" value="${L.size}" aria-label="Text size"><output data-out="size">${L.size}%</output>`)}
+        ${row('Corner roundness', '', `<input type="range" min="0" max="24" step="1" data-look="radius" value="${L.radius}" aria-label="Corner roundness"><output data-out="radius">${L.radius}px</output>`)}
+        ${row('Spacing', '', seg('density', [['cozy', 'Cozy'], ['compact', 'Compact']]))}
+        ${row('Background', '', seg('bg', [['plain', 'Plain'], ['dots', 'Dots'], ['grid', 'Grid'], ['glow', 'Glow']]))}
+      </div>
+      <div class="card"><h3>Motion</h3>
+        ${row('Animations', 'Tab transitions, card flips, task effects', tog('motion'))}
+        ${row('Confetti', 'When you finish everything due, a review or a focus session', tog('confetti'))}
+      </div>
+      <div class="card"><h3>Sound</h3>
+        ${row('Sound effects', '', tog('sound'))}
+        ${row('Sound style', '', seg('pack', [['soft', 'Soft'], ['retro', 'Retro'], ['pop', 'Pop']]))}
+        ${row('Task complete sound', 'Plays when you check off a task. Tap one to hear it.', seg('doneSound', DONE_SOUNDS.filter(([v]) => v !== 'custom' || custom)))}
+        ${row('Your own sound', custom ? '🎵 ' + esc(custom.name) : 'Upload a short mp3, wav or ogg (up to 1.5 MB)',
+          `<label class="btn">${custom ? 'Change' : 'Upload sound'}<input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" id="sound-upload" hidden></label>` +
+          (custom ? `<button class="btn" data-act="remove-custom">Remove</button>` : ''))}
+        ${row('Volume', '', `<input type="range" min="0" max="100" step="5" data-look="volume" value="${L.volume}" aria-label="Volume"><output data-out="volume">${L.volume}%</output><button class="btn" data-act="test-sound">Test</button>`)}
+      </div>
+      <button class="btn" data-act="reset-look">Reset look to default</button>`;
+  }
+};
+
+/* ================= rendering ================= */
+function moveInk() {
+  const a = $('#nav button.active'), ink = $('#ink');
+  if (!a || !ink) return;
+  ink.style.left = a.offsetLeft + 'px';
+  ink.style.width = a.offsetWidth + 'px';
+}
+function countUp() {
+  $$('[data-count]').forEach(el => {
+    const to = +el.dataset.count; if (!to) return;
+    const t0 = performance.now(), dur = 700;
+    el.textContent = '0';
+    const step = now => { const p = Math.min(1, (now - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function render(animate = false) {
+  $('#date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === ui.view));
+  const main = $('#main');
+  main.classList.remove('enter');
+  main.innerHTML = views[ui.view]();
+  if (animate && motionOn()) {
+    [...main.children].forEach((c, i) => c.style.setProperty('--i', i));
+    $$('.stat').forEach((c, i) => c.style.setProperty('--j', i));
+    void main.offsetWidth;
+    main.classList.add('enter');
+    countUp();
+  }
+  ui.fresh = null; ui.cardIn = false;
+  moveInk();
+}
+function go(view) {
+  if (view === ui.view) return;
+  ui.view = view;
+  SFX.play('tab');
+  render(true);
+  window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' });
+  const a = $('#nav button.active'); if (a) a.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+
+/* ================= focus timer ================= */
+const T = { mode: 'work', running: false, end: 0, left: null, len: null, subject: '' };
+const tLen = () => T.len ?? (T.mode === 'work' ? S.settings.work : S.settings.brk) * 60;
+const tLeft = () => T.running ? Math.max(0, Math.ceil((T.end - Date.now()) / 1000)) : (T.left ?? tLen());
+const fmt = s => pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+function finish(completed) {
+  const wasWork = T.mode === 'work';
+  if (wasWork && completed) {
+    S.sessions.push({ id: uid(), date: today(), min: Math.max(1, Math.round(tLen() / 60)), subjectId: T.subject });
+    if (S.sessions.length > 500) S.sessions = S.sessions.slice(-500);
+    save();
+  }
+  T.mode = wasWork ? 'break' : 'work';
+  T.running = false; T.left = null; T.len = null;
+  document.title = 'Study Desk';
+  if (completed) {
+    SFX.play('bell');
+    if (wasWork) { confetti(); toast('Nice focus session! Time for a break.'); }
+    else toast('Break over. Ready to focus?');
+  } else SFX.play('tick');
+  if (ui.view === 'focus' || ui.view === 'home') render();
+}
+function paintTimer(left) {
+  document.title = fmt(left) + ' · ' + (T.mode === 'work' ? 'Focus' : 'Break');
+  const c = $('#clock'), r = $('#tring');
+  if (c) c.textContent = fmt(left);
+  if (r) r.style.strokeDashoffset = 100 * (1 - left / tLen());
+}
+function timerStart() { T.len = tLen(); T.end = Date.now() + tLeft() * 1000; T.running = true; SFX.play('start'); }
+function timerPause() { T.left = tLeft(); T.running = false; document.title = 'Study Desk'; SFX.play('pause'); }
+setInterval(() => {
+  if (!T.running) return;
+  const left = tLeft();
+  if (left <= 0) finish(true); else paintTimer(left);
+}, 250);
+
+/* ================= actions ================= */
+function flipCard() {
+  const card = $('.flip'); if (!card) return;
+  card.classList.toggle('is-flipped');
+  SFX.play('flip');
+}
+function grade(good) {
+  const card = $('.flip'), btn = $(`[data-act=grade][data-g=${good ? 'good' : 'again'}]`);
+  if (!card || !card.classList.contains('is-flipped') || card.dataset.busy) return;
+  const c = S.cards.find(x => x.id === btn?.dataset.id); if (!c) return;
+  card.dataset.busy = '1';
+  if (good) { c.box = Math.min(5, c.box + 1); c.next = addDays(today(), INTERVALS[c.box]); }
+  else { c.box = Math.min(c.box, 1); c.next = today(); }
+  c.seen = Date.now();
+  save();
+  SFX.play(good ? 'right' : 'wrong');
+  card.classList.add(good ? 'out-good' : 'out-again');
+  later(300, () => {
+    ui.cardIn = true; render();
+    if (!dueCards(ui.studySubj).length) { confetti(); SFX.play('cheer'); toast('Review done for today!'); }
+  });
+}
+function completeTask(id, el) {
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  const li = el.closest('li');
+  if (t.done) { t.done = false; save(); SFX.play('undo'); render(); return; }
+  const wasDueNow = t.due && t.due <= today();
+  t.done = true; save();
+  playDone();
+  const hide = ui.view === 'home' || ui.status === 'open';
+  li.classList.add('completing');
+  if (hide) li.classList.add('hide-after');
+  later(hide ? 850 : 350, () => {
+    if (li.isConnected) render();
+    if (wasDueNow && openDueNow() === 0) { confetti(); SFX.play('cheer'); toast('All caught up for today! 🎉'); }
+  });
+}
+function removeWithAnim(el, fn) {
+  const li = el.closest('li');
+  if (!li || !motionOn()) return fn();
+  li.style.maxHeight = li.offsetHeight + 'px';
+  li.classList.add('leaving');
+  setTimeout(fn, 270);
+}
+
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]'); if (b) go(b.dataset.view);
+});
+
+$('#main').addEventListener('click', e => {
+  // Customize: segmented buttons and swatches
+  const lk = e.target.closest('[data-look][data-val]');
+  if (lk) {
+    S.look[lk.dataset.look] = lk.dataset.val;
+    applyLook(); save(); render();
+    if (lk.dataset.look === 'doneSound') playDone(); else SFX.play(lk.dataset.look === 'pack' ? 'done' : 'tick');
+    return;
+  }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const id = el.dataset.id;
+  switch (el.dataset.act) {
+    case 'go': go(el.dataset.view); return;
+    case 'submit': submitForm(el.closest('form')); return;
+    case 'status': ui.status = el.dataset.val; SFX.play('tick'); render(); return;
+    case 'toggle-task': completeTask(id, el); return;
+    case 'del-task': {
+      const idx = S.tasks.findIndex(x => x.id === id); if (idx < 0) return;
+      SFX.play('del');
+      removeWithAnim(el, () => {
+        const [t] = S.tasks.splice(idx, 1); save(); render();
+        toast('Task deleted', 'Undo', () => { S.tasks.splice(Math.min(idx, S.tasks.length), 0, t); ui.fresh = t.id; save(); render(); SFX.play('undo'); });
+      });
+      return;
+    }
+    case 'flip': flipCard(); return;
+    case 'grade': grade(el.dataset.g === 'good'); return;
+    case 'del-card': {
+      const idx = S.cards.findIndex(x => x.id === id); if (idx < 0) return;
+      SFX.play('del');
+      removeWithAnim(el, () => {
+        const [c] = S.cards.splice(idx, 1); save(); render();
+        toast('Card deleted', 'Undo', () => { S.cards.splice(Math.min(idx, S.cards.length), 0, c); ui.fresh = c.id; save(); render(); SFX.play('undo'); });
+      });
+      return;
+    }
+    case 'del-subj': {
+      const s = subj(id); if (!s || !confirm(`Delete "${s.name}"? Its flashcards and notes will be removed; its tasks stay without a subject.`)) return;
+      SFX.play('del');
+      removeWithAnim(el, () => {
+        S.subjects = S.subjects.filter(x => x.id !== id);
+        S.cards = S.cards.filter(x => x.subjectId !== id);
+        S.tasks.forEach(x => { if (x.subjectId === id) x.subjectId = ''; });
+        S.sessions.forEach(x => { if (x.subjectId === id) x.subjectId = ''; });
+        delete S.notes[id];
+        if (ui.fsubj === id) ui.fsubj = '';
+        if (T.subject === id) T.subject = '';
+        save(); render();
+      });
+      return;
+    }
+    case 't-start': timerStart(); render(); return;
+    case 't-pause': timerPause(); render(); return;
+    case 't-reset': T.running = false; T.left = null; T.len = null; document.title = 'Study Desk'; SFX.play('tick'); render(); return;
+    case 't-skip': finish(false); return;
+    case 'test-sound': playDone(); return;
+    case 'remove-custom':
+      custom = null; customAudio = null;
+      try { localStorage.removeItem(SOUND_KEY); } catch (e) {}
+      if (S.look.doneSound === 'custom') S.look.doneSound = 'chime';
+      save(); render(); toast('Your sound was removed');
+      return;
+    case 'reset-look': S.look = { ...LOOK }; applyLook(); save(); render(); SFX.play('undo'); toast('Look reset to default'); return;
+    case 'export': {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'study-desk-backup-' + today() + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Backup downloaded');
+      return;
+    }
+    case 'wipe':
+      if (!confirm('Erase all tasks, cards, notes and sessions? This cannot be undone.')) return;
+      S = { ...defaults(), look: S.look, tasks: [], cards: [] };
+      ui.studySubj = S.subjects[0].id; ui.fsubj = ''; T.subject = '';
+      save(); render(); SFX.play('del'); toast('Everything erased');
+      return;
+  }
+});
+
+$('#main').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('flip')) { e.preventDefault(); flipCard(); }
+});
+
+// Adding things works through plain clicks and the Enter key, not browser form
+// submission, so it also works inside previews/iframes that block forms.
+function submitForm(f) {
+  if (!f) return;
+  const d = {};
+  f.querySelectorAll('input[name],select[name]').forEach(el => { d[el.name] = el.value; });
+  const kind = f.dataset.form;
+  const blank = [...f.querySelectorAll('input[required]')].find(el => !el.value.trim());
+  if (blank) { blank.focus(); blank.classList.remove('shake'); void blank.offsetWidth; blank.classList.add('shake'); SFX.play('wrong'); return; }
+  if (kind === 'add-task' && d.title.trim()) {
+    const t = { id: uid(), title: d.title.trim(), subjectId: d.subjectId || '', due: DATE.test(d.due) ? d.due : '', priority: has(PRIO, d.priority) ? d.priority : 'med', done: false };
+    S.tasks.push(t); ui.fresh = t.id;
+    if (ui.status === 'done') ui.status = 'open'; // so you can see what you just added
+    if (ui.fsubj && ui.fsubj !== t.subjectId) ui.fsubj = '';
+  } else if (kind === 'add-card' && d.front.trim() && d.back.trim()) {
+    const hadQueue = dueCards(ui.studySubj).length > 0;
+    const c = { id: uid(), subjectId: ui.studySubj, front: d.front.trim(), back: d.back.trim(), box: 0, next: today(), seen: Date.now() };
+    S.cards.push(c); ui.fresh = c.id; ui.cardIn = !hadQueue;
+  } else if (kind === 'add-subj' && d.name.trim()) {
+    const s = { id: uid(), name: d.name.trim(), color: HEX.test(d.color) ? d.color : '#888888' };
+    S.subjects.push(s); ui.fresh = s.id;
+    if (!subj(ui.studySubj)) ui.studySubj = s.id;
+  } else return;
+  save(); render(); SFX.play('add');
+  const first = $(`form[data-form="${kind}"] input[type=text]`); if (first) first.focus();
+}
+$('#main').addEventListener('submit', e => { e.preventDefault(); submitForm(e.target); });
+$('#main').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing && e.target.matches('form[data-form] input[type=text]')) { e.preventDefault(); submitForm(e.target.form); }
+});
+
+$('#main').addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'notes') { S.notes[ui.studySubj] = el.value; save(); return; }
+  if (el.dataset.look && el.type !== 'checkbox') {
+    const k = el.dataset.look;
+    let v = el.type === 'range' ? +el.value : el.value;
+    if (k === 'accent' && !HEX.test(v)) return;
+    S.look[k] = v; applyLook(); save();
+    const out = $(`[data-out="${k}"]`); if (out) out.textContent = v + (k === 'radius' ? 'px' : '%');
+    if (k === 'accent') $$('.sw').forEach(s => s.classList.toggle('on', s.dataset.val === String(v).toLowerCase()));
+  }
+});
+
+$('#main').addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.look && el.type === 'checkbox') {
+    S.look[el.dataset.look] = el.checked; applyLook(); save(); SFX.play('tick');
+  } else if (el.dataset.look === 'volume') SFX.play('tick');
+  else if (el.dataset.ui) { ui[el.dataset.ui] = el.value; SFX.play('tick'); render(); }
+  else if (el.dataset.timer) T.subject = el.value;
+  else if (el.dataset.subjColor) {
+    const s = subj(el.dataset.subjColor);
+    if (s && HEX.test(el.value)) { s.color = el.value; save(); render(); SFX.play('tick'); }
+  }
+  else if (el.dataset.set) {
+    const k = el.dataset.set, v = clamp(el.value, 1, k === 'work' ? 120 : 60, S.settings[k]);
+    S.settings[k] = v; el.value = v; save();
+    if (!T.running && T.left == null) { T.len = null; render(); }
+    else toast('New time starts with your next session');
+  }
+  else if (el.id === 'sound-upload' && el.files[0]) {
+    const file = el.files[0]; el.value = '';
+    if (!/^audio\//.test(file.type) && !/\.(mp3|wav|ogg|m4a|aac|webm)$/i.test(file.name)) { SFX.play('wrong'); toast('That isn\'t an audio file.'); return; }
+    if (file.size > MAX_SOUND) { SFX.play('wrong'); toast('That sound is too big. Pick one under 1.5 MB (a short clip works best).'); return; }
+    const r = new FileReader();
+    r.onload = () => {
+      let data = String(r.result);
+      if (data.startsWith('data:;') || data.startsWith('data:application/octet-stream')) data = data.replace(/^data:[^;]*;/, 'data:audio/mpeg;');
+      const test = new Audio();
+      test.onerror = () => { SFX.play('wrong'); toast('Your browser can\'t play that file. Try an mp3.'); };
+      test.oncanplay = () => {
+        test.oncanplay = null;
+        const next = { name: file.name.slice(0, 60), data };
+        try { localStorage.setItem(SOUND_KEY, JSON.stringify(next)); }
+        catch (e) { toast('Not enough space to save that sound. Try a shorter clip.'); return; }
+        custom = next; customAudio = null;
+        S.look.doneSound = 'custom'; save(); render();
+        playCustom(); toast('Your sound is set! It plays when you finish a task.');
+      };
+      test.src = data; test.load();
+    };
+    r.readAsDataURL(file);
+  }
+  else if (el.id === 'import' && el.files[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.tasks) || !Array.isArray(d.subjects)) throw 0;
+        S = sanitize(d); ui.studySubj = S.subjects[0]?.id || ''; ui.fsubj = ''; T.subject = '';
+        save(); applyLook(); render(); SFX.play('done'); toast('Backup imported!');
+      } catch (err) { SFX.play('wrong'); toast('That file is not a Study Desk backup.'); }
+    };
+    r.readAsText(el.files[0]);
+    el.value = '';
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (e.key === ' ' && e.target.closest('button,.flip')) return; // let the focused button/card handle Space itself
+  if (ui.view === 'study') {
+    if (e.key === ' ') { e.preventDefault(); flipCard(); }
+    else if (e.key === '1') grade(false);
+    else if (e.key === '2') grade(true);
+  } else if (ui.view === 'focus' && e.key === ' ') {
+    e.preventDefault();
+    if (T.running) timerPause(); else timerStart();
+    render();
+  }
+});
+
+// After a mouse/touch click, drop focus from the button so Space shortcuts keep working
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b && e.detail > 0) b.blur();
+});
+window.addEventListener('resize', moveInk);
+if (document.fonts) document.fonts.ready.then(moveInk);
+// Keep "today" correct if the page stays open past midnight
+let lastDay = today();
+setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } }, 60000);
+
+applyLook();
+render(true);
+</script>
+</body>
+</html>
